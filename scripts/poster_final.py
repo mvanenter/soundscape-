@@ -16,8 +16,12 @@ os.makedirs(OUT_DIR, exist_ok=True)
 
 df = pd.read_csv(os.path.join(DATA_DIR, "nz_soundscape_processed.csv"))
 
-# Always use the reliable GeoJSON boundary (has both North and South Island)
+# Reliable fill polygon + detailed LINZ coastline edge
 nz = gpd.read_file(os.path.join(DATA_DIR, "nz_boundary.geojson")).to_crs(epsg=4326)
+linz_gpkg = os.path.join(DATA_DIR, "lds-nz-coastlines-topo-150k-GPKG", "nz-coastlines-topo-150k.gpkg")
+nz_coast = None
+if os.path.exists(linz_gpkg):
+    nz_coast = gpd.read_file(linz_gpkg).to_crs(epsg=4326)
 
 CREAM = "#F7F4EB"
 OCEAN = "#DCE6F2"
@@ -38,7 +42,9 @@ fig.text(0.5, 0.932, "GBIF sound occurrences · Family-level frequency traits ·
          ha="center", fontsize=9, color=SLATE, style="italic")
 
 axA = fig.add_subplot(gs[0, 0])
-nz.plot(ax=axA, color=NAVY_D, edgecolor="#24344D", linewidth=0.6)
+nz.plot(ax=axA, color=NAVY_D, edgecolor="none", linewidth=0)
+if nz_coast is not None:
+    nz_coast.plot(ax=axA, color="none", edgecolor="#24344D", linewidth=0.4, zorder=3)
 sc = axA.scatter(df["longitude"], df["latitude"], c=df["freq_khz"],
                  cmap=freq_cmap, vmin=1.5, vmax=5.5, s=11, alpha=0.75, linewidths=0, zorder=5)
 for lon in np.linspace(178.2, 167.2, 6):
@@ -102,7 +108,7 @@ axD.spines["top"].set_visible(False)
 axD.spines["right"].set_visible(False)
 
 fig.text(0.5, 0.012,
-         "Data: GBIF sample. Frequencies assigned by family (Morton 1975 style). Dawn delay = 4 min per degree west of ~178.5°E.",
+         "Data: GBIF sample. Frequencies assigned by family (Morton 1975 style). Dawn delay = 4 min per degree west of ~178.5°E. Coastline: LINZ Topo 1:50k overlay when available.",
          ha="center", fontsize=7, color=SLATE, style="italic")
 
 out = os.path.join(OUT_DIR, "nz_dawn_chorus_poster_final.png")

@@ -17,8 +17,12 @@ os.makedirs(OUT_DIR, exist_ok=True)
 
 df = pd.read_csv(os.path.join(DATA_DIR, "nz_soundscape_processed.csv"))
 
-# Always use the reliable GeoJSON boundary (has both North and South Island)
+# Reliable fill polygon + detailed LINZ coastline edge
 nz = gpd.read_file(os.path.join(DATA_DIR, "nz_boundary.geojson")).to_crs(epsg=4326)
+linz_gpkg = os.path.join(DATA_DIR, "lds-nz-coastlines-topo-150k-GPKG", "nz-coastlines-topo-150k.gpkg")
+nz_coast = None
+if os.path.exists(linz_gpkg):
+    nz_coast = gpd.read_file(linz_gpkg).to_crs(epsg=4326)
 
 FREQ_COLORS = ["#4C1D95", "#6D28D9", "#2563EB", "#06B6D4", "#10B981", "#F59E0B", "#FDE047"]
 freq_cmap = LinearSegmentedColormap.from_list("freq", FREQ_COLORS)
@@ -62,7 +66,9 @@ hexes.to_file(os.path.join(DATA_DIR, "nz_hex_summary.geojson"), driver="GeoJSON"
 print(f"Hexes with data: {hexes['n_rec'].notna().sum()}")
 
 fig, ax = plt.subplots(figsize=(8, 10), dpi=120, facecolor="#F7F4EB")
-nz.plot(ax=ax, color="#162235", edgecolor="#24344D", linewidth=0.5)
+nz.plot(ax=ax, color="#162235", edgecolor="none", linewidth=0)
+if nz_coast is not None:
+    nz_coast.plot(ax=ax, color="none", edgecolor="#24344D", linewidth=0.35, zorder=2)
 hexes_valid = hexes.dropna(subset=["mean_freq"])
 if len(hexes_valid) > 0:
     hexes_valid.plot(ax=ax, column="mean_freq", cmap=freq_cmap, vmin=2.0, vmax=5.0,
@@ -84,7 +90,9 @@ lons = np.linspace(179.0, 166.5, n_frames)
 
 for i, front in enumerate(lons):
     fig, ax = plt.subplots(figsize=(10, 8.5), dpi=100, facecolor="#162235")
-    nz.plot(ax=ax, color="#24344D", edgecolor="#162235", linewidth=0.5)
+    nz.plot(ax=ax, color="#24344D", edgecolor="none", linewidth=0)
+    if nz_coast is not None:
+        nz_coast.plot(ax=ax, color="none", edgecolor="#162235", linewidth=0.35, zorder=2)
     ax.axvspan(166.0, front, color="#090E1A", alpha=0.5, zorder=2)
     ax.axvspan(max(166, front-1.0), min(179.5, front+1.0), color="#F59E0B", alpha=0.15, zorder=3)
     awake = df[df["longitude"] >= front]
