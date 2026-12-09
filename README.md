@@ -12,6 +12,14 @@ This project visualises the spatial and temporal patterns of bird sound recordin
 - Differences between North Island, South Island and Stewart Island
 - The most frequently recorded species (tūī, korimako/bellbird, ruru/morepork, etc.)
 
+## Poster
+
+![NZ Dawn Chorus Poster](outputs/nz_dawn_chorus_poster_final.png)
+
+## Dawn Chorus Animation
+
+![NZ Dawn Wave](outputs/nz_dawn_wave_frequency.mp4)
+
 ## Data
 - Source: GBIF Occurrence API
 - Query: country=NZ + taxonKey=212 (Aves) + mediaType=Sound + coordinates
@@ -22,12 +30,14 @@ This project visualises the spatial and temporal patterns of bird sound recordin
 ```bash
 pip install -r requirements.txt
 python scripts/sample_pipeline.py
-python scripts/visualize.py
-python scripts/interactive_map.py
+python scripts/nz_data_pipeline.py
+python scripts/poster_final.py
+python scripts/hex_and_animation.py
 ```
 
 ## Key patterns (from sample)
 - Clear dawn window (05:00–09:00) dominates the circadian clock
 - Top species: Anthornis melanura (bellbird), Prosthemadera novaeseelandiae (tūī), Ninox novaeseelandiae (ruru)
+- Mean dominant frequency ~3.6 kHz (family-level traits)
 
 Made for exploring how Aotearoa sounds.
