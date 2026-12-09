@@ -1,9 +1,8 @@
 pandas
+numpy
 geopandas
+shapely
 matplotlib
 requests
-pygbif
-shapely
-pyproj
-numpy
-folium
+imageio
+imageio-ffmpeg

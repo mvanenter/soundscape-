@@ -1,45 +1,40 @@
-# Aotearoa / New Zealand Bird Soundscape
-**#30DayMapChallenge style — Day 11: Senses: Sound**
+# The Dawn Chorus of Aotearoa
 
-A reproducible Python project that maps the acoustic geography of New Zealand birds using GBIF sound recordings.
+**#30DayMapChallenge 2026, Day 11: Senses: Sound**
 
-## Concept
-How do we hear New Zealand?  
-This project visualises the spatial and temporal patterns of bird sound recordings across Aotearoa.
+A poster and an animation of New Zealand bird sound recordings from GBIF, showing where, when and at what pitch Aotearoa sings. First light takes about 49 minutes to cross the main islands (East Cape to Fiordland), and the animation follows that sunrise front west as the recordings "wake up".
 
-- Where people (and citizen scientists) are recording birds
-- The strong dawn-chorus peak in recording activity
-- Differences between North Island, South Island and Stewart Island
-- The most frequently recorded species (tūī, korimako/bellbird, ruru/morepork, etc.)
+Layout and method inspired by Fernando Dorantes Nieto's Mexico version of Day 11 (@FerDoranNie). All code here is original Python, rebuilt for New Zealand.
 
-## Poster
+## Outputs
 
-![NZ Dawn Chorus Poster](outputs/nz_dawn_chorus_poster_final.png)
+| File | What it is |
+| :--- | :--- |
+| `outputs/nz_dawn_chorus_poster.png` | Poster, 300 dpi |
+| `outputs/nz_dawn_wave.mp4` | Sunrise wave animation |
+| `outputs/nz_dawn_wave.gif` | Same animation as a GIF |
 
-## Dawn Chorus Animation
-
-<img src="outputs/nz_dawn_wave_frequency.gif" alt="NZ Dawn Wave" width="700" />
-
-**[Download GIF](outputs/nz_dawn_wave_frequency.gif)** · **[Download MP4](outputs/nz_dawn_wave_frequency.mp4)**
-
-## Data
-- Source: GBIF Occurrence API
-- Query: country=NZ + taxonKey=212 (Aves) + mediaType=Sound + coordinates
-- ~12,500 records available
-
-## How to reproduce
+## Run it
 
 ```bash
 pip install -r requirements.txt
-python scripts/sample_pipeline.py
-python scripts/nz_data_pipeline.py
-python scripts/poster_final.py
-python scripts/hex_and_animation.py
+python scripts/01_download_gbif.py
+python scripts/02_process.py
+python scripts/03_poster.py
+python scripts/04_animation.py
 ```
 
-## Key patterns (from sample)
-- Clear dawn window (05:00–09:00) dominates the circadian clock
-- Top species: Anthornis melanura (bellbird), Prosthemadera novaeseelandiae (tūī), Ninox novaeseelandiae (ruru)
-- Mean dominant frequency ~3.6 kHz (family-level traits)
+## Method
+
+- **Data:** GBIF occurrence search, `country=NZ`, `taxonKey=212` (Aves), `mediaType=Sound`, with coordinates.
+- **Hexagons:** approximate 28 km hexes coloured by mean dominant frequency.
+- **Sunrise front:** 4 minutes per degree of longitude, from East Cape (178.55°E) to Fiordland (166.40°E).
+- **Frequencies:** family-level approximate dominant frequencies (reference values, not measured).
+
+## Read this before you publish
+
+1. The frequencies are assumptions, not measurements.
+2. Recording effort is not bird abundance.
+3. Clock times are as recorded locally.
 
 Made for exploring how Aotearoa sounds.
