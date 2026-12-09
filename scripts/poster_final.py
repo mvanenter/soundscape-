@@ -22,6 +22,9 @@ linz_gpkg = os.path.join(DATA_DIR, "lds-nz-coastlines-topo-150k-GPKG", "nz-coast
 nz_coast = None
 if os.path.exists(linz_gpkg):
     nz_coast = gpd.read_file(linz_gpkg).to_crs(epsg=4326)
+print("LINZ coastline found:", nz_coast is not None)
+if nz_coast is not None:
+    print("Coastline features:", len(nz_coast))
 
 CREAM = "#F7F4EB"
 OCEAN = "#DCE6F2"
@@ -44,7 +47,7 @@ fig.text(0.5, 0.932, "GBIF sound occurrences · Family-level frequency traits ·
 axA = fig.add_subplot(gs[0, 0])
 nz.plot(ax=axA, color=NAVY_D, edgecolor="none", linewidth=0)
 if nz_coast is not None:
-    nz_coast.plot(ax=axA, color="none", edgecolor="#24344D", linewidth=0.4, zorder=3)
+    nz_coast.plot(ax=axA, color="#24344D", linewidth=0.6, zorder=3)
 sc = axA.scatter(df["longitude"], df["latitude"], c=df["freq_khz"],
                  cmap=freq_cmap, vmin=1.5, vmax=5.5, s=11, alpha=0.75, linewidths=0, zorder=5)
 for lon in np.linspace(178.2, 167.2, 6):
