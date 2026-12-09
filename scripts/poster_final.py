@@ -8,7 +8,6 @@ import geopandas as gpd
 import matplotlib.pyplot as plt
 from matplotlib.gridspec import GridSpec
 from matplotlib.colors import LinearSegmentedColormap
-from shapely.ops import unary_union, polygonize
 
 BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA_DIR = os.path.join(BASE, "data")
@@ -17,21 +16,8 @@ os.makedirs(OUT_DIR, exist_ok=True)
 
 df = pd.read_csv(os.path.join(DATA_DIR, "nz_soundscape_processed.csv"))
 
-# Prefer LINZ Topo 1:50k coastline if present, else fall back to GeoJSON
-linz_gpkg = os.path.join(DATA_DIR, "lds-nz-coastlines-topo-150k-GPKG", "nz-coastlines-topo-150k.gpkg")
-if os.path.exists(linz_gpkg):
-    nz_lines = gpd.read_file(linz_gpkg).to_crs(epsg=4326)
-    lines = unary_union(nz_lines.geometry)
-    polygons = list(polygonize(lines))
-    if polygons:
-        nz = gpd.GeoDataFrame(geometry=polygons, crs="EPSG:4326")
-        # Keep all reasonably sized landmasses (North + South + Stewart)
-        nz = nz[nz.geometry.area > 0.05].reset_index(drop=True)
-        nz = nz.dissolve().reset_index(drop=True)
-    else:
-        nz = gpd.read_file(os.path.join(DATA_DIR, "nz_boundary.geojson")).to_crs(epsg=4326)
-else:
-    nz = gpd.read_file(os.path.join(DATA_DIR, "nz_boundary.geojson")).to_crs(epsg=4326)
+# Always use the reliable GeoJSON boundary (has both North and South Island)
+nz = gpd.read_file(os.path.join(DATA_DIR, "nz_boundary.geojson")).to_crs(epsg=4326)
 
 CREAM = "#F7F4EB"
 OCEAN = "#DCE6F2"
@@ -116,7 +102,7 @@ axD.spines["top"].set_visible(False)
 axD.spines["right"].set_visible(False)
 
 fig.text(0.5, 0.012,
-         "Data: GBIF sample. Frequencies assigned by family (Morton 1975 style). Dawn delay = 4 min per degree west of ~178.5°E. Coastline: LINZ Topo 1:50k when available.",
+         "Data: GBIF sample. Frequencies assigned by family (Morton 1975 style). Dawn delay = 4 min per degree west of ~178.5°E.",
          ha="center", fontsize=7, color=SLATE, style="italic")
 
 out = os.path.join(OUT_DIR, "nz_dawn_chorus_poster_final.png")
