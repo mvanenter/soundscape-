@@ -17,7 +17,6 @@ os.makedirs(OUT_DIR, exist_ok=True)
 
 df = pd.read_csv(os.path.join(DATA_DIR, "nz_soundscape_processed.csv"))
 
-# Reliable fill polygon + detailed LINZ coastline edge
 nz = gpd.read_file(os.path.join(DATA_DIR, "nz_boundary.geojson")).to_crs(epsg=4326)
 linz_gpkg = os.path.join(DATA_DIR, "lds-nz-coastlines-topo-150k-GPKG", "nz-coastlines-topo-150k.gpkg")
 nz_coast = None
@@ -68,7 +67,7 @@ print(f"Hexes with data: {hexes['n_rec'].notna().sum()}")
 fig, ax = plt.subplots(figsize=(8, 10), dpi=120, facecolor="#F7F4EB")
 nz.plot(ax=ax, color="#162235", edgecolor="none", linewidth=0)
 if nz_coast is not None:
-    nz_coast.plot(ax=ax, color="none", edgecolor="#24344D", linewidth=0.35, zorder=2)
+    nz_coast.plot(ax=ax, color="#24344D", linewidth=0.5, zorder=2)
 hexes_valid = hexes.dropna(subset=["mean_freq"])
 if len(hexes_valid) > 0:
     hexes_valid.plot(ax=ax, column="mean_freq", cmap=freq_cmap, vmin=2.0, vmax=5.0,
@@ -92,7 +91,7 @@ for i, front in enumerate(lons):
     fig, ax = plt.subplots(figsize=(10, 8.5), dpi=100, facecolor="#162235")
     nz.plot(ax=ax, color="#24344D", edgecolor="none", linewidth=0)
     if nz_coast is not None:
-        nz_coast.plot(ax=ax, color="none", edgecolor="#162235", linewidth=0.35, zorder=2)
+        nz_coast.plot(ax=ax, color="#162235", linewidth=0.5, zorder=2)
     ax.axvspan(166.0, front, color="#090E1A", alpha=0.5, zorder=2)
     ax.axvspan(max(166, front-1.0), min(179.5, front+1.0), color="#F59E0B", alpha=0.15, zorder=3)
     awake = df[df["longitude"] >= front]
@@ -108,9 +107,37 @@ for i, front in enumerate(lons):
     ax.set_title(f"Aotearoa Dawn Chorus Wave  ·  Front {front:.1f}°E\nPoints coloured by frequency (kHz)",
                  color="white", fontsize=12, fontweight="bold", pad=8)
     ax.tick_params(colors="white", labelsize=7)
-    ax.text(0.02, 0.03, f"Awake: {len(awake)} / {len(df)} recordings",
-            transform=ax.transAxes, fontsize=9, color="#0F172A", fontweight="bold",
-            bbox=dict(boxstyle="round,pad=0.35", facecolor="#FBF9F3", edgecolor="#94A3B8", alpha=0.95))
+
+    n_awake = len(awake)
+    awake_sp = awake["species"].nunique() if n_awake else 0
+    status = (
+        f"Live status\n"
+        f"Front: {front:.1f}°E\n"
+        f"Awake: {n_awake} / {len(df)} ({100*n_awake/len(df):.0f}%)\n"
+        f"Species: {awake_sp}"
+    )
+    ax.text(0.02, 0.22, status, transform=ax.transAxes, fontsize=8, color="#0F172A",
+            bbox=dict(boxstyle="round,pad=0.4", facecolor="#FBF9F3", edgecolor="#94A3B8", alpha=0.95),
+            verticalalignment="top")
+
+    if n_awake:
+        bins = np.arange(1.0, 7.1, 0.5)
+        hist, _ = np.histogram(awake["freq_khz"].dropna(), bins=bins)
+        if hist.max() > 0:
+            hist = hist / hist.max()
+        bar_ax = fig.add_axes([0.12, 0.05, 0.76, 0.09])
+        bar_ax.bar(bins[:-1] + 0.25, hist, width=0.45,
+                   color=freq_cmap(np.linspace(0, 1, len(hist))), edgecolor="none")
+        bar_ax.set_xlim(1, 7)
+        bar_ax.set_ylim(0, 1)
+        bar_ax.set_xticks([1, 2, 3, 4, 5, 6, 7])
+        bar_ax.set_xticklabels(["1","2","3","4","5","6","7"], fontsize=6, color="white")
+        bar_ax.set_yticks([])
+        bar_ax.set_facecolor("#162235")
+        for spine in bar_ax.spines.values():
+            spine.set_visible(False)
+        bar_ax.set_title("Live frequency (kHz)", fontsize=7, color="white", pad=1)
+
     import io
     buf = io.BytesIO()
     fig.savefig(buf, format="png", facecolor=fig.get_facecolor(), bbox_inches="tight")
@@ -118,5 +145,7 @@ for i, front in enumerate(lons):
     frames.append(imageio.imread(buf))
     plt.close()
 
-imageio.mimsave(os.path.join(OUT_DIR, "nz_dawn_wave_frequency.mp4"), frames, fps=8, quality=8)
+mp4 = os.path.join(OUT_DIR, "nz_dawn_wave_frequency.mp4")
+imageio.mimsave(mp4, frames, fps=8, quality=8)
+print("Animation:", mp4)
 print("Done.")
