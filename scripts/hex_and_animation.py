@@ -20,8 +20,10 @@ df = pd.read_csv(os.path.join(DATA_DIR, "nz_soundscape_processed.csv"))
 # Prefer LINZ Topo 1:50k coastline if present, else fall back to GeoJSON
 linz_gpkg = os.path.join(DATA_DIR, "lds-nz-coastlines-topo-150k-GPKG", "nz-coastlines-topo-150k.gpkg")
 if os.path.exists(linz_gpkg):
-    nz = gpd.read_file(linz_gpkg).to_crs(epsg=4326)
-    nz = nz.dissolve().reset_index(drop=True)
+    nz_lines = gpd.read_file(linz_gpkg).to_crs(epsg=4326)
+    # Coastlines are lines; build a polygon from the bounding hull for map fill
+    nz = nz_lines.dissolve().convex_hull.buffer(0.05).reset_index(drop=True)
+    nz = gpd.GeoDataFrame(geometry=nz, crs="EPSG:4326")
 else:
     nz = gpd.read_file(os.path.join(DATA_DIR, "nz_boundary.geojson")).to_crs(epsg=4326)
 
@@ -69,9 +71,10 @@ print(f"Hexes with data: {hexes['n_rec'].notna().sum()}")
 fig, ax = plt.subplots(figsize=(8, 10), dpi=120, facecolor="#F7F4EB")
 nz.plot(ax=ax, color="#162235", edgecolor="#24344D", linewidth=0.5)
 hexes_valid = hexes.dropna(subset=["mean_freq"])
-hexes_valid.plot(ax=ax, column="mean_freq", cmap=freq_cmap, vmin=2.0, vmax=5.0,
-                 edgecolor="#0F172A", linewidth=0.3, alpha=0.85, legend=True,
-                 legend_kwds={"label": "Mean frequency (kHz)", "shrink": 0.6})
+if len(hexes_valid) > 0:
+    hexes_valid.plot(ax=ax, column="mean_freq", cmap=freq_cmap, vmin=2.0, vmax=5.0,
+                     edgecolor="#0F172A", linewidth=0.3, alpha=0.85, legend=True,
+                     legend_kwds={"label": "Mean frequency (kHz)", "shrink": 0.6})
 ax.set_xlim(166, 179.5)
 ax.set_ylim(-47.5, -34)
 ax.set_aspect("equal")
