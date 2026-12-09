@@ -8,6 +8,7 @@ import geopandas as gpd
 import matplotlib.pyplot as plt
 from matplotlib.colors import LinearSegmentedColormap
 from shapely.geometry import Point
+from shapely.ops import unary_union, polygonize
 import imageio.v2 as imageio
 
 BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -21,9 +22,15 @@ df = pd.read_csv(os.path.join(DATA_DIR, "nz_soundscape_processed.csv"))
 linz_gpkg = os.path.join(DATA_DIR, "lds-nz-coastlines-topo-150k-GPKG", "nz-coastlines-topo-150k.gpkg")
 if os.path.exists(linz_gpkg):
     nz_lines = gpd.read_file(linz_gpkg).to_crs(epsg=4326)
-    # Coastlines are lines; build a polygon from the bounding hull for map fill
-    nz = nz_lines.dissolve().convex_hull.buffer(0.05).reset_index(drop=True)
-    nz = gpd.GeoDataFrame(geometry=nz, crs="EPSG:4326")
+    lines = unary_union(nz_lines.geometry)
+    polygons = list(polygonize(lines))
+    if polygons:
+        nz = gpd.GeoDataFrame(geometry=polygons, crs="EPSG:4326")
+        nz = nz[nz.geometry.area > 0.5].reset_index(drop=True)
+        nz = nz.dissolve().reset_index(drop=True)
+    else:
+        nz = nz_lines.dissolve().convex_hull.buffer(0.05).reset_index(drop=True)
+        nz = gpd.GeoDataFrame(geometry=nz, crs="EPSG:4326")
 else:
     nz = gpd.read_file(os.path.join(DATA_DIR, "nz_boundary.geojson")).to_crs(epsg=4326)
 
