@@ -18,9 +18,9 @@ This project visualises the spatial and temporal patterns of bird sound recordin
 
 ## Dawn Chorus Animation
 
-**[Download the dawn-wave animation (MP4)](outputs/nz_dawn_wave_frequency.mp4)**
+![NZ Dawn Wave](outputs/nz_dawn_wave_frequency.gif)
 
-*(GitHub README cannot embed MP4 files inline. The link above downloads the animation.)*
+*(GIF version of the dawn-wave animation. Original MP4 also available in `outputs/`.)*
 
 ## Data
 - Source: GBIF Occurrence API
