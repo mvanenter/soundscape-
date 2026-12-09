@@ -16,7 +16,14 @@ OUT_DIR = os.path.join(BASE, "outputs")
 os.makedirs(OUT_DIR, exist_ok=True)
 
 df = pd.read_csv(os.path.join(DATA_DIR, "nz_soundscape_processed.csv"))
-nz = gpd.read_file(os.path.join(DATA_DIR, "nz_boundary.geojson")).to_crs(epsg=4326)
+
+# Prefer LINZ Topo 1:50k coastline if present, else fall back to GeoJSON
+linz_gpkg = os.path.join(DATA_DIR, "lds-nz-coastlines-topo-150k-GPKG", "nz-coastlines-topo-150k.gpkg")
+if os.path.exists(linz_gpkg):
+    nz = gpd.read_file(linz_gpkg).to_crs(epsg=4326)
+    nz = nz.dissolve().reset_index(drop=True)
+else:
+    nz = gpd.read_file(os.path.join(DATA_DIR, "nz_boundary.geojson")).to_crs(epsg=4326)
 
 FREQ_COLORS = ["#4C1D95", "#6D28D9", "#2563EB", "#06B6D4", "#10B981", "#F59E0B", "#FDE047"]
 freq_cmap = LinearSegmentedColormap.from_list("freq", FREQ_COLORS)
