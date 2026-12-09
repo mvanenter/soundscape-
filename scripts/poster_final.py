@@ -25,11 +25,11 @@ if os.path.exists(linz_gpkg):
     polygons = list(polygonize(lines))
     if polygons:
         nz = gpd.GeoDataFrame(geometry=polygons, crs="EPSG:4326")
-        nz = nz[nz.geometry.area > 0.5].reset_index(drop=True)
+        # Keep all reasonably sized landmasses (North + South + Stewart)
+        nz = nz[nz.geometry.area > 0.05].reset_index(drop=True)
         nz = nz.dissolve().reset_index(drop=True)
     else:
-        nz = nz_lines.dissolve().convex_hull.buffer(0.05).reset_index(drop=True)
-        nz = gpd.GeoDataFrame(geometry=nz, crs="EPSG:4326")
+        nz = gpd.read_file(os.path.join(DATA_DIR, "nz_boundary.geojson")).to_crs(epsg=4326)
 else:
     nz = gpd.read_file(os.path.join(DATA_DIR, "nz_boundary.geojson")).to_crs(epsg=4326)
 
